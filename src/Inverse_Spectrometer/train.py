@@ -8,8 +8,8 @@ from model import RegressionModel
 
 import pandas as pd
 from torch.optim.lr_scheduler import ReduceLROnPlateau
-from utils import argparser_setup, load_splitted_indices
-from configs.config import Paths
+from utils import argparser_setup, load_splitted_indices, set_seed
+from configs.config import Paths, Training_Default_configs
 from pathlib import Path
 import csv
 from tqdm import tqdm
@@ -29,24 +29,25 @@ def save_experiment_summary(results, path):
         writer.writerow(results)
 
 def main():
-    torch.manual_seed(42)
+    set_seed(Training_Default_configs.SEED)
     args = argparser_setup()
     batch_size = args.batchsize
     lr = args.learningrate
     num_epochs = args.epoch
     num_workers = args.numworkers
     weight_decay = args.weightdecay
+    task = args.task
 
-    output_folder_name = f"batchsize_{batch_size}_lr_{lr}_epochs_{num_epochs}_numworkers_{num_workers}_weightdecay_{weight_decay}"
-    output_path = Paths.OUTPUT_DIR / output_folder_name
+    output_folder_name = f"task{task}/batchsize_{batch_size}_lr_{lr}_epochs_{num_epochs}_numworkers_{num_workers}_weightdecay_{weight_decay}"
+    output_path = Paths.OUTPUT_DIR/ output_folder_name
     Path(output_path).mkdir(parents=True, exist_ok=True)
 
     split_indices = load_splitted_indices(splitted_indices_path=Paths.SIMULATION_SPLIT_INDICES_DIR)
     g = torch.Generator()
     g.manual_seed(42)
-    train_data_loader = DataLoader(InMemoryDataset(Paths.SIMULATION_DATA_DIR, split_indices["train"]),
+    train_data_loader = DataLoader(InMemoryDataset(Paths.SIMULATION_DATA_DIR, split_indices["train"], True),
                                batch_size=batch_size, shuffle=True, num_workers=num_workers, pin_memory=True, generator=g)
-    val_data_loader   = DataLoader(InMemoryDataset(Paths.SIMULATION_DATA_DIR, split_indices["val"]),
+    val_data_loader   = DataLoader(InMemoryDataset(Paths.SIMULATION_DATA_DIR, split_indices["val"], False),
                                 batch_size=batch_size, shuffle=False, num_workers=num_workers, pin_memory=True)
 
 
@@ -117,7 +118,7 @@ def main():
     df = pd.DataFrame(train_val_loss)
     df.to_csv(train_val_loss_path)
     best_idx = df["val_loss"].idxmin()
-    best_result_of_each_setup_path = Paths.OUTPUT_DIR / "summerized_result.csv"
+    best_result_of_each_setup_path = Paths.OUTPUT_DIR/ f"task{task}" / Paths.SUMMERIZE_RESULTS_NAME
     results = {
         "experiment": output_folder_name,
         "batch_size": batch_size,

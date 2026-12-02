@@ -1,0 +1,2 @@
+experiment,batch_size,learning_rate,num_epochs,num_workers,weight_decay,best_at_epoch,best_val_loss
+task2/batchsize_32_lr_0.0001_epochs_100_numworkers_4_weightdecay_0.01,32,0.0001,100,4,0.01,99,0.004285188768215489
