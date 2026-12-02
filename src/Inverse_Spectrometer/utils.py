@@ -2,6 +2,14 @@ import argparse
 from configs.config import Training_Default_configs
 import numpy as np
 import pandas as pd
+import random
+import torch
+
+def set_seed(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
 
 def argparser_setup():
     parser = argparse.ArgumentParser(prog="Set Up Traning Hyperparameters")
@@ -10,6 +18,7 @@ def argparser_setup():
     parser.add_argument("-e", "--epoch", type=int, default=Training_Default_configs.NUM_EPOCHS, help="Set the number of epoch for Training process!")
     parser.add_argument("-wd", "--weightdecay", type=float, default=Training_Default_configs.WEIGHT_DECAY, help="Set the Weight Decay for AdamW optimiser!")
     parser.add_argument("-nw", "--numworkers", type=int, default=Training_Default_configs.NUM_WORKERS, help="Set the Num worker for AdamW optimiser!")
+    parser.add_argument("-t", "--task", type=int, choices=[1,2,3], default=1, help="Define which task we working on")
     return parser.parse_args()
 
 def load_splitted_indices(splitted_indices_path):

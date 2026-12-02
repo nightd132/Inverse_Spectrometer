@@ -2,6 +2,7 @@ from torch.utils.data import Dataset
 import h5py
 import torch
 import numpy as np
+from data_preprocessing import augment
 
 class SpectrometerDataSet(Dataset):
     def __init__(self, h5_path, indices):
@@ -21,8 +22,9 @@ class SpectrometerDataSet(Dataset):
         return image.unsqueeze(0), target
 
 class InMemoryDataset(Dataset):
-    def __init__(self, h5_path, indices):
+    def __init__(self, h5_path, indices, train):
             self.path = h5_path
+            self.train = train
             self.indices = np.asarray(indices)
             with h5py.File(h5_path, "r") as f:
                 X = f["X"][:]
@@ -35,4 +37,9 @@ class InMemoryDataset(Dataset):
         return len(self.indices)
 
     def __getitem__(self, index):
-        return self.X[index], self.Y[index]
+        img = self.X[index]
+        label = self.Y[index]
+        if self.train:
+            arr = augment(img[0].numpy())
+            img = torch.from_numpy(arr).unsqueeze(0)
+        return img, label

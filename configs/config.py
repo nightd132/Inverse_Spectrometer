@@ -8,9 +8,10 @@ class Paths:
     EXPERIMENT_DATA_DIR = DATA_DIR / "project2_experiment_norm16bin.h5"
     SIMULATION_DATA_DIR = DATA_DIR/ "project2_simulation_103k_norm16bin.h5"
     SIMULATION_SPLIT_INDICES_DIR = DATA_DIR/ "simulation_split_indices.npz"
-    SUMMERIZE_RESULTS_DIR = OUTPUT_DIR / "summerized_result.csv"
+    SUMMERIZE_RESULTS_NAME = "summerized_result.csv"
 
 class Training_Default_configs:
+    SEED = 42
     BATCH_SIZE = 64
     NUM_EPOCHS = 100
     LEARNING_RATE = 1e-3

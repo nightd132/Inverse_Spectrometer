@@ -12,40 +12,53 @@ from model import RegressionModel
 from utils import load_splitted_indices, find_best_model
 from configs.config import Paths
 import h5py
+import argparse
 
+def argparser_setup():
+    parser = argparse.ArgumentParser(prog="Choose evaluate task and dataset")
+    parser.add_argument("-t", "--task", type=int, choices=[1,2,3], default=1, help="Define which task we working on.")
+    parser.add_argument("-ds", "--dataset", type=str, choices=["exp", "sim"], default="sim", help="Choose the dataset use for evaluating.")
+    return parser.parse_args()
 
 def main():
-    best_setup_dict = find_best_model(Paths.SUMMERIZE_RESULTS_DIR)
+    argparser = argparser_setup()
+    task = argparser.task
+    dataset = argparser.dataset
+
+    best_setup_dict = find_best_model(Paths.OUTPUT_DIR/ f"task{task}"/Paths.SUMMERIZE_RESULTS_NAME)
 
     batch_size = int(best_setup_dict["batch_size"])
     num_workers = int(best_setup_dict["num_workers"])
     experiment = best_setup_dict["experiment"]
     best_experiment_dir = Paths.OUTPUT_DIR / experiment / "best_model.pt"
-    # split_indices = load_splitted_indices(
-    #     Paths.SIMULATION_SPLIT_INDICES_DIR
-    # )
+    if dataset == "sim":
+        split_indices = load_splitted_indices(
+            Paths.SIMULATION_SPLIT_INDICES_DIR
+        )
+    
+        test_indices = split_indices["test"]
+    
+        test_data_loader = DataLoader(
+            InMemoryDataset(Paths.SIMULATION_DATA_DIR, test_indices, False),
+            batch_size=batch_size,
+            shuffle=False,
+            num_workers=num_workers,
+            pin_memory=True
+        )
+        output_path = Paths.OUTPUT_DIR / f"task{task}"/ "sim_test_predictions.csv"
+    elif dataset == "exp":
+        with h5py.File(Paths.EXPERIMENT_DATA_DIR) as f:
+            len_exp = len(f["X"])
+        test_indices = [i for i in range(len_exp)]
+        test_data_loader = DataLoader(
+            InMemoryDataset(Paths.EXPERIMENT_DATA_DIR, test_indices, False),
+            batch_size=batch_size,
+            shuffle=False,
+            num_workers=num_workers,
+            pin_memory=True
+        )
+        output_path = Paths.OUTPUT_DIR / f"task{task}"/ "exp_test_predictions.csv"
 
-    # test_indices = split_indices["test"]
-
-    # print("Dataloading ...")
-
-    # test_data_loader = DataLoader(
-    #     InMemoryDataset(Paths.SIMULATION_DATA_DIR, test_indices),
-    #     batch_size=batch_size,
-    #     shuffle=False,
-    #     num_workers=num_workers,
-    #     pin_memory=True
-    # )
-    with h5py.File(Paths.EXPERIMENT_DATA_DIR) as f:
-        len_exp = len(f["X"])
-    test_indices = [i for i in range(len_exp)]
-    test_data_loader = DataLoader(
-        InMemoryDataset(Paths.EXPERIMENT_DATA_DIR, test_indices),
-        batch_size=batch_size,
-        shuffle=False,
-        num_workers=num_workers,
-        pin_memory=True
-    )
     x, y = next(iter(test_data_loader))
 
     input_shape = tuple(x.shape[1:])
@@ -122,8 +135,7 @@ def main():
     })
 
     # Save CSV
-    # output_path = Path("output/test_predictions.csv")
-    output_path = Path("output/exp_test_predictions.csv")
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     df.to_csv(output_path, index=False)
