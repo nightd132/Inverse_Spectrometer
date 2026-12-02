@@ -5,15 +5,12 @@ import h5py
 def train_val_test_indices_split(n_datapoints):
     indices_set = [i for i in range(n_datapoints)]
 
-    split_indices = {}
     train_val, test = train_test_split(indices_set, test_size=0.15,random_state=42, shuffle=True)
     train, val = train_test_split(train_val, test_size=0.15/0.85 ,random_state=42, shuffle=True)
     # print(train, val, test)
-    split_indices["train"] = train
-    split_indices["val"] = val
-    split_indices["test"] = test
-    
-    return split_indices
+
+    return train, val, test
+
 
 def flip_vertical(image):
     return np.flip(image, axis=0)

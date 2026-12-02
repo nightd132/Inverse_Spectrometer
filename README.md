@@ -68,3 +68,11 @@ flowchart LR
     L2 -->|"true labels, optimize Disciminator"| D
     L2 -->|"flipped labels, optimuze Extractor"| E
 ```
+
+## Implementation
+### 1. Training and evaluate with simulation images
+
+#### Usage
+```bash
+
+```
