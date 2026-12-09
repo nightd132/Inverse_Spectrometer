@@ -84,10 +84,10 @@ class Discriminator(nn.Module):
 class DomainAdaptationModel(nn.Module):
     def __init__(self, input_shape, output_dim):
         super().__init__()
-        self.features_extractor = FeaturesExtractor(input_shape[0])
+        self.features_extractor = FeaturesExtractor(input_shape)
         with torch.no_grad():
-            n_flat = self.CNN(torch.zeros(1, *input_shape)).shape[1]
-        self.regressor = Regressor(n_flat)
+            n_flat = self.features_extractor(torch.zeros(1, *input_shape)).shape[1]
+        self.regressor = Regressor(n_flat, output_dim)
         self.discriminator = Discriminator(n_flat)
 
     def forward(self, X):
