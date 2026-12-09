@@ -8,25 +8,12 @@ from model import RegressionModel
 
 import pandas as pd
 from torch.optim.lr_scheduler import ReduceLROnPlateau
-from utils import argparser_setup, load_splitted_indices, set_seed
+from utils import argparser_setup, load_splitted_indices, set_seed, save_experiment_summary
 from configs.config import Paths, Training_Default_configs
 from pathlib import Path
 import csv
 from tqdm import tqdm
 
-def save_experiment_summary(results, path):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-
-    file_exists = path.exists()
-
-    with path.open("a", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=results.keys())
-
-        if not file_exists:
-            writer.writeheader()
-
-        writer.writerow(results)
 
 def main():
     set_seed(Training_Default_configs.SEED)

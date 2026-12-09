@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import random
 import torch
+import csv
+from pathlib import Path
 
 def set_seed(seed=42):
     random.seed(seed)
@@ -37,3 +39,17 @@ def find_best_model(summerize_path):
         "weight_decay": best_setup["weight_decay"]
     }
     return best_setup_dict
+
+def save_experiment_summary(results, path):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    file_exists = path.exists()
+
+    with path.open("a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=results.keys())
+
+        if not file_exists:
+            writer.writeheader()
+
+        writer.writerow(results)
